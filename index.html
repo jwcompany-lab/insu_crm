@@ -20,12 +20,12 @@
 <body class="min-h-screen pb-20 md:pb-8">
 
   <!-- 토스트 알림 -->
-  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden">
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] hidden">
     <div id="toastMsg" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg border border-slate-700"></div>
   </div>
 
   <!-- 커스텀 확인 모달 -->
-  <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+  <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/60 z-[60] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-2xl text-center">
       <p id="confirmMessage" class="text-sm font-semibold text-slate-800 mb-4 leading-relaxed"></p>
       <div class="flex gap-2">
@@ -68,7 +68,6 @@
 
       <!-- ==================== TAB 1: 월간 방문 계획표 ==================== -->
       <section id="tab-visits" class="space-y-4">
-        <!-- 상단 월 이동 & 실적 요약 -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div class="flex items-center gap-1.5">
@@ -94,7 +93,6 @@
           </div>
         </div>
 
-        <!-- 월간 방문 캘린더 -->
         <div class="bg-white rounded-2xl p-3 md:p-4 shadow-sm border border-slate-200/80">
           <div class="grid grid-cols-7 text-center text-xs font-bold text-slate-400 mb-2">
             <div class="text-red-400">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="text-blue-400">토</div>
@@ -102,7 +100,6 @@
           <div id="visitCalendarGrid" class="grid grid-cols-7 gap-1"></div>
         </div>
 
-        <!-- 하단 방문 리스트 필터 & 카드 -->
         <div class="flex items-center justify-between">
           <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200/80 shadow-sm">
             <button onclick="state.visitListMode='day';renderVisits()" id="vMode-day" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">선택일 일정</button>
@@ -246,91 +243,7 @@
     </nav>
   </div>
 
-  <!-- ==================== MODAL 1: 방문 일정 등록 / 수정 ==================== -->
-  <div id="visitModal" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
-      <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
-        <h3 id="visitModalTitle" class="font-bold text-base text-slate-900">방문 일정 등록</h3>
-        <button onclick="closeModal('visitModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
-      </div>
-
-      <form onsubmit="submitVisitPlan(event)" class="space-y-3">
-        <input type="hidden" id="vmVisitId" />
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">방문 대상 고객 *</label>
-          <select id="vmCustomerSelect" onchange="onVisitCustomerChange()" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">방문 날짜 *</label>
-            <input id="vmDate" required type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">방문 시간 *</label>
-            <input id="vmTime" required type="time" value="14:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-          </div>
-        </div>
-
-        <!-- 빠른 시간 선택 프리셋 -->
-        <div>
-          <div class="text-[11px] font-semibold text-slate-500 mb-1">빠른 시간 선택</div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="setVisitTime('10:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">10:00</button>
-            <button type="button" onclick="setVisitTime('11:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">11:00</button>
-            <button type="button" onclick="setVisitTime('13:30')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">13:30</button>
-            <button type="button" onclick="setVisitTime('14:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">14:00</button>
-            <button type="button" onclick="setVisitTime('15:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">15:00</button>
-            <button type="button" onclick="setVisitTime('16:30')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">16:30</button>
-            <button type="button" onclick="setVisitTime('19:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">19:00</button>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="text-xs font-bold text-slate-700">방문 장소 / 주소</label>
-            <button type="button" onclick="fillCustomerAddressToVisit()" class="text-[11px] font-bold text-blue-600 hover:underline">고객 등록주소 불러오기</button>
-          </div>
-          <input id="vmLocation" type="text" placeholder="예: 대전 서구 둔산동 스타벅스 / 자택 방문" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">방문 목적</label>
-            <select id="vmPurpose" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-              <option value="초회방문/상담">초회방문/상담</option>
-              <option value="증권분석">증권분석</option>
-              <option value="제안서설명">제안서설명</option>
-              <option value="청약진행">청약진행</option>
-              <option value="증권전달/소개">증권전달/소개</option>
-              <option value="보상/사후관리">보상/사후관리</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">진행 상태</label>
-            <select id="vmStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
-              <option value="대기">대기 (예정)</option>
-              <option value="완료">방문완료</option>
-              <option value="일정변경">일정변경</option>
-              <option value="취소">취소</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">준비물 / 방문 결과 메모</label>
-          <textarea id="vmMemo" rows="2" placeholder="예: 간병보험 비교안 출력물 지참 / 청약 서명 완료" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
-        </div>
-
-        <div class="pt-2 flex gap-2">
-          <button type="button" onclick="closeModal('visitModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">취소</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">일정 저장</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: 신규 고객 빠른 등록 ==================== -->
+  <!-- ==================== MODAL 1: 신규 고객 빠른 등록 ==================== -->
   <div id="newCustomerModal" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
       <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
@@ -395,7 +308,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: 고객 상세 카드 (상태/계약/이력) ==================== -->
+  <!-- ==================== MODAL 2: 고객 상세 카드 (상태/계약/이력) ==================== -->
   <div id="customerDetailModal" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-3 md:p-4">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-4 bg-slate-900 text-white flex justify-between items-start gap-2 shrink-0">
@@ -556,8 +469,91 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: 콜 계획 등록 / 결과 기록 ==================== -->
-  <div id="callModal" class="hidden fixed inset-0 bg-slate-900/60 z-40 flex items-center justify-center p-4">
+  <!-- ==================== MODAL 3: 방문 일정 등록 / 수정 (상위 z-50 적용) ==================== -->
+  <div id="visitModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 shadow-2xl">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
+        <h3 id="visitModalTitle" class="font-bold text-base text-slate-900">방문 일정 등록</h3>
+        <button onclick="closeModal('visitModal')" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <form onsubmit="submitVisitPlan(event)" class="space-y-3">
+        <input type="hidden" id="vmVisitId" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">방문 대상 고객 *</label>
+          <select id="vmCustomerSelect" onchange="onVisitCustomerChange()" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">방문 날짜 *</label>
+            <input id="vmDate" required type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">방문 시간 *</label>
+            <input id="vmTime" required type="time" value="14:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <div class="text-[11px] font-semibold text-slate-500 mb-1">빠른 시간 선택</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="setVisitTime('10:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">10:00</button>
+            <button type="button" onclick="setVisitTime('11:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">11:00</button>
+            <button type="button" onclick="setVisitTime('13:30')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">13:30</button>
+            <button type="button" onclick="setVisitTime('14:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">14:00</button>
+            <button type="button" onclick="setVisitTime('15:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">15:00</button>
+            <button type="button" onclick="setVisitTime('16:30')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">16:30</button>
+            <button type="button" onclick="setVisitTime('19:00')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-100 hover:text-blue-700 text-xs font-bold text-slate-600">19:00</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-bold text-slate-700">방문 장소 / 주소</label>
+            <button type="button" onclick="fillCustomerAddressToVisit()" class="text-[11px] font-bold text-blue-600 hover:underline">고객 등록주소 불러오기</button>
+          </div>
+          <input id="vmLocation" type="text" placeholder="예: 대전 서구 둔산동 스타벅스 / 자택 방문" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">방문 목적</label>
+            <select id="vmPurpose" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="초회방문/상담">초회방문/상담</option>
+              <option value="증권분석">증권분석</option>
+              <option value="제안서설명">제안서설명</option>
+              <option value="청약진행">청약진행</option>
+              <option value="증권전달/소개">증권전달/소개</option>
+              <option value="보상/사후관리">보상/사후관리</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">진행 상태</label>
+            <select id="vmStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+              <option value="대기">대기 (예정)</option>
+              <option value="완료">방문완료</option>
+              <option value="일정변경">일정변경</option>
+              <option value="취소">취소</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">준비물 / 방문 결과 메모</label>
+          <textarea id="vmMemo" rows="2" placeholder="예: 간병보험 비교안 출력물 지참 / 청약 서명 완료" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('visitModal')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600">취소</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">일정 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: 콜 계획 등록 / 결과 기록 (상위 z-50 적용) ==================== -->
+  <div id="callModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl">
       <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
         <h3 id="callModalTitle" class="font-bold text-base text-slate-900">콜 계획 등록</h3>
@@ -630,9 +626,9 @@
       contracts: [],
       calls: [],
       visits: [],
-      activeTab: 'visits', // 첫 화면: 방문 계획표
+      activeTab: 'visits',
       visitDate: getTodayStr(),
-      visitListMode: 'day', // 'day' | 'month'
+      visitListMode: 'day',
       plannerView: 'week',
       plannerDate: getTodayStr(),
       selectedWeekDay: 'ALL',
@@ -930,7 +926,6 @@
       document.getElementById('visitProgressText').textContent = `계획 ${validVisits.length}건 / 완료 ${doneVisits.length}건 (${pct}%)`;
       document.getElementById('visitProgressBar').style.width = `${pct}%`;
 
-      // 월간 캘린더 그리기
       const [y, m] = ym.split('-').map(Number);
       const firstDay = new Date(y, m - 1, 1).getDay();
       const lastDate = new Date(y, m, 0).getDate();
@@ -968,7 +963,6 @@
       }
       grid.innerHTML = calHtml;
 
-      // 리스트 모드 토글 버튼 스타일
       ['day', 'month'].forEach(mode => {
         const btn = document.getElementById(`vMode-${mode}`);
         const active = state.visitListMode === mode;
